@@ -9,6 +9,7 @@ import {
 } from '@/features/auth';
 import { EspecialidadesPage } from '@/features/catalogos';
 import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
+import { PacienteDetailPage, PacientesListPage } from '@/features/pacientes';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
@@ -89,13 +90,12 @@ export const router = createBrowserRouter([
               {
                 path: '/pacientes',
                 handle: { breadcrumb: 'Pacientes' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Pacientes"
-                    description="Directorio de pacientes, búsqueda por DNI y antecedentes clínicos."
-                    featureRef="Feature 006 · Pacientes"
-                  />
-                ),
+                element: <PacientesListPage />,
+              },
+              {
+                path: '/pacientes/:id',
+                handle: { breadcrumb: 'Ficha del paciente' },
+                element: <PacienteDetailPage />,
               },
               {
                 path: '/medicos',
