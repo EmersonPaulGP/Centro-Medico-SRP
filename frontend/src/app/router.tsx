@@ -7,6 +7,7 @@ import {
   RoleGuard,
   RoleHomeRedirect,
 } from '@/features/auth';
+import { EspecialidadesPage } from '@/features/catalogos';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
@@ -47,13 +48,7 @@ export const router = createBrowserRouter([
               {
                 path: '/catalogos/especialidades',
                 handle: { breadcrumb: 'Especialidades' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Catálogo de Especialidades"
-                    description="Listado de especialidades activas e inactivas y registro de nuevas especialidades."
-                    featureRef="Feature 004 · Catálogos"
-                  />
-                ),
+                element: <EspecialidadesPage />,
               },
               {
                 path: '/usuarios',
