@@ -1,4 +1,5 @@
-import { Navigate, createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter } from 'react-router-dom';
+import { AppShell } from '@/components/layout';
 import {
   ForbiddenPage,
   LoginPage,
@@ -7,6 +8,7 @@ import {
   RoleHomeRedirect,
 } from '@/features/auth';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
+import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
 
 export const router = createBrowserRouter([
@@ -26,116 +28,129 @@ export const router = createBrowserRouter([
         element: <ForbiddenPage />,
       },
       {
-        element: <RoleGuard allowedRoles={[ROLES.ADMINISTRADOR]} />,
+        element: <AppShell />,
         children: [
           {
-            path: '/dashboard',
-            element: (
-              <ModulePlaceholderPage
-                title="Dashboard Ejecutivo"
-                description="Vista inicial del rol Administrador. Los indicadores y gráficos se implementarán en la Feature 010."
-                featureRef="Feature 010 · Dashboard"
-              />
-            ),
+            element: <RoleGuard allowedRoles={[ROLES.ADMINISTRADOR]} />,
+            children: [
+              {
+                path: '/dashboard',
+                handle: { breadcrumb: 'Dashboard' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Dashboard Ejecutivo"
+                    description="Indicadores diarios, demanda por especialidad, recaudación mensual y próximos turnos."
+                    featureRef="Feature 010 · Dashboard"
+                  />
+                ),
+              },
+              {
+                path: '/catalogos/especialidades',
+                handle: { breadcrumb: 'Especialidades' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Catálogo de Especialidades"
+                    description="Listado de especialidades activas e inactivas y registro de nuevas especialidades."
+                    featureRef="Feature 004 · Catálogos"
+                  />
+                ),
+              },
+              {
+                path: '/usuarios',
+                handle: { breadcrumb: 'Usuarios' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Gestión de Usuarios"
+                    description="Alta de cuentas internas con asignación de rol RBAC."
+                    featureRef="Feature 011 · Usuarios"
+                  />
+                ),
+              },
+            ],
           },
           {
-            path: '/catalogos/especialidades',
             element: (
-              <ModulePlaceholderPage
-                title="Catálogo de Especialidades"
-                description="Gestión administrativa de especialidades médicas. Se implementará en la Feature 004."
-                featureRef="Feature 004 · Catálogos"
+              <RoleGuard
+                allowedRoles={[
+                  ROLES.ADMINISTRADOR,
+                  ROLES.RECEPCIONISTA,
+                  ROLES.MEDICO,
+                ]}
               />
             ),
+            children: [
+              {
+                path: '/turnos',
+                handle: { breadcrumb: 'Turnos y Agenda' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Turnos y Agenda"
+                    description="Programación de turnos médicos, estados y cancelaciones sin conflictos horarios."
+                    featureRef="Feature 007 · Turnos"
+                  />
+                ),
+              },
+              {
+                path: '/pacientes',
+                handle: { breadcrumb: 'Pacientes' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Pacientes"
+                    description="Directorio de pacientes, búsqueda por DNI y antecedentes clínicos."
+                    featureRef="Feature 006 · Pacientes"
+                  />
+                ),
+              },
+              {
+                path: '/medicos',
+                handle: { breadcrumb: 'Médicos' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Médicos"
+                    description="Plantel médico y asignación de especialidades. Solo lectura para Recepcionista y Médico."
+                    featureRef="Feature 005 · Médicos"
+                  />
+                ),
+              },
+            ],
           },
           {
-            path: '/usuarios',
             element: (
-              <ModulePlaceholderPage
-                title="Gestión de Usuarios"
-                description="Alta de cuentas con roles RBAC (exclusivo Administrador). Se implementará en la Feature 011."
-                featureRef="Feature 011 · Usuarios"
-              />
+              <RoleGuard allowedRoles={[ROLES.ADMINISTRADOR, ROLES.MEDICO]} />
             ),
-          },
-        ],
-      },
-      {
-        element: (
-          <RoleGuard
-            allowedRoles={[
-              ROLES.ADMINISTRADOR,
-              ROLES.RECEPCIONISTA,
-              ROLES.MEDICO,
-            ]}
-          />
-        ),
-        children: [
-          {
-            path: '/turnos',
-            element: (
-              <ModulePlaceholderPage
-                title="Agenda de Turnos"
-                description="Vista inicial de Recepcionista y Médico. La gestión completa de turnos se implementará en la Feature 007."
-                featureRef="Feature 007 · Turnos"
-              />
-            ),
+            children: [
+              {
+                path: '/historias',
+                handle: { breadcrumb: 'Historia Clínica' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Historia Clínica"
+                    description="Registro y consulta cronológica inmutable de evoluciones médicas."
+                    featureRef="Feature 008 · Historia Clínica"
+                  />
+                ),
+              },
+            ],
           },
           {
-            path: '/pacientes',
             element: (
-              <ModulePlaceholderPage
-                title="Gestión de Pacientes"
-                description="Directorio de pacientes y antecedentes clínicos. Se implementará en la Feature 006."
-                featureRef="Feature 006 · Pacientes"
+              <RoleGuard
+                allowedRoles={[ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA]}
               />
             ),
-          },
-          {
-            path: '/medicos',
-            element: (
-              <ModulePlaceholderPage
-                title="Profesionales Médicos"
-                description="Listado y administración del plantel médico. Se implementará en la Feature 005."
-                featureRef="Feature 005 · Médicos"
-              />
-            ),
-          },
-        ],
-      },
-      {
-        element: (
-          <RoleGuard allowedRoles={[ROLES.ADMINISTRADOR, ROLES.MEDICO]} />
-        ),
-        children: [
-          {
-            path: '/historias',
-            element: (
-              <ModulePlaceholderPage
-                title="Historia Clínica"
-                description="Registro y consulta inmutable de evoluciones clínicas (Administrador y Médico). Se implementará en la Feature 008."
-                featureRef="Feature 008 · Historia Clínica"
-              />
-            ),
-          },
-        ],
-      },
-      {
-        element: (
-          <RoleGuard
-            allowedRoles={[ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA]}
-          />
-        ),
-        children: [
-          {
-            path: '/pagos',
-            element: (
-              <ModulePlaceholderPage
-                title="Pagos y Facturación"
-                description="Gestión de cobros, arqueo y comprobantes digitales (Administrador y Recepcionista). Se implementará en la Feature 009."
-                featureRef="Feature 009 · Pagos"
-              />
-            ),
+            children: [
+              {
+                path: '/pagos',
+                handle: { breadcrumb: 'Pagos y Caja' },
+                element: (
+                  <ModulePlaceholderPage
+                    title="Pagos y Caja"
+                    description="Registro de cobros, arqueo diario y emisión de comprobantes imprimibles."
+                    featureRef="Feature 009 · Pagos"
+                  />
+                ),
+              },
+            ],
           },
         ],
       },
@@ -143,6 +158,6 @@ export const router = createBrowserRouter([
   },
   {
     path: '*',
-    element: <Navigate to="/" replace />,
+    element: <NotFoundPage />,
   },
 ]);
