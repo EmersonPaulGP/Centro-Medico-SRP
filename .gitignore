@@ -1,5 +1,6 @@
 ## Reglas de exclusión requeridas
-spec/
+spec backend/
+spec frontend/
 CentroMedico.sql
 
 ## Build and Visual Studio / Rider / VS Code
