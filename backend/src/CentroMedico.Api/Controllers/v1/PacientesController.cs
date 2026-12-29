@@ -27,11 +27,6 @@ public class PacientesController : ControllerBase
         _pacienteInfoService = pacienteInfoService;
     }
 
-    public PacientesController(IPacienteService pacienteService)
-        : this(pacienteService, null!)
-    {
-    }
-
     /// <summary>
     /// Consulta el listado paginado de pacientes con filtros de búsqueda por nombre, apellido, DNI, país y estado activo.
     /// </summary>
