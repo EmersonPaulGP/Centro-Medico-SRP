@@ -1,6 +1,7 @@
 using System.Text;
 using CentroMedico.Api.Middlewares;
 using CentroMedico.Application;
+using CentroMedico.Application.Common.Models;
 using CentroMedico.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -47,6 +48,26 @@ builder.Services.AddControllers()
     {
         options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
         options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
+    })
+    .ConfigureApiBehaviorOptions(options =>
+    {
+        options.InvalidModelStateResponseFactory = context =>
+        {
+            var errores = context.ModelState
+                .Where(kvp => kvp.Value?.Errors.Count > 0)
+                .SelectMany(kvp => kvp.Value!.Errors.Select(err =>
+                {
+                    var campo = string.IsNullOrWhiteSpace(kvp.Key) ? "request" : kvp.Key.TrimStart('$', '.');
+                    var mensaje = string.IsNullOrWhiteSpace(err.ErrorMessage)
+                        ? "El valor proporcionado no es válido."
+                        : err.ErrorMessage;
+                    return new ApiErrorItem(campo, mensaje);
+                }))
+                .ToList();
+
+            var response = ApiResponse<object>.Fail("Uno o más errores de validación ocurrieron.", errores);
+            return new Microsoft.AspNetCore.Mvc.UnprocessableEntityObjectResult(response);
+        };
     });
 
 // Configuración de CORS para clientes Frontend (React / Vite)

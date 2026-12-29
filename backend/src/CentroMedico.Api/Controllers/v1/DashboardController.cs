@@ -9,11 +9,10 @@ namespace CentroMedico.Api.Controllers.v1;
 
 /// <summary>
 /// Endpoints RESTful para la consulta analítica, métricas en tiempo real y KPIs del Dashboard administrativo.
-/// Requiere rol de Administrador.
 /// </summary>
 [ApiController]
 [Route("api/v1/[controller]")]
-[Authorize(Roles = Roles.Administrador)]
+[Authorize]
 [Produces("application/json")]
 public class DashboardController : ControllerBase
 {
@@ -26,8 +25,10 @@ public class DashboardController : ControllerBase
 
     /// <summary>
     /// Consulta el resumen consolidado de KPIs y métricas del centro médico (turnos hoy, facturación del mes, pacientes activos y tasa de cancelación).
+    /// Restringido a Administrador.
     /// </summary>
     [HttpGet("resumen")]
+    [Authorize(Roles = Roles.Administrador)]
     [ProducesResponseType(typeof(ApiResponse<DashboardResumenDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerResumen(CancellationToken cancellationToken)
     {
@@ -37,8 +38,10 @@ public class DashboardController : ControllerBase
 
     /// <summary>
     /// Consulta la distribución de turnos agrupados por especialidad médica para alimentar gráficos estadísticos.
+    /// Restringido a Administrador.
     /// </summary>
     [HttpGet("turnos-por-especialidad")]
+    [Authorize(Roles = Roles.Administrador)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TurnosPorEspecialidadDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerTurnosPorEspecialidad(
         [FromQuery] int? mes,
@@ -51,8 +54,10 @@ public class DashboardController : ControllerBase
 
     /// <summary>
     /// Consulta el histórico de recaudación mensual agrupado por mes para un año determinado (por defecto, año corriente).
+    /// Restringido a Administrador.
     /// </summary>
     [HttpGet("recaudacion-mensual")]
+    [Authorize(Roles = Roles.Administrador)]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<RecaudacionMensualDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerRecaudacionMensual(
         [FromQuery] int? anio,
@@ -63,9 +68,11 @@ public class DashboardController : ControllerBase
     }
 
     /// <summary>
-    /// Consulta el listado rápido de las próximas citas del día para la recepción del centro médico.
+    /// Consulta el listado rápido de las próximas citas del día para la recepción y administración del centro médico.
+    /// Accesible para Administrador y Recepcionista.
     /// </summary>
     [HttpGet("proximos-turnos")]
+    [Authorize(Roles = $"{Roles.Administrador},{Roles.Recepcionista}")]
     [ProducesResponseType(typeof(ApiResponse<IReadOnlyList<TurnoResumenDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerProximosTurnos(
         [FromQuery] int cantidad = 10,
