@@ -105,7 +105,7 @@ public class PagoService : IPagoService
             }
         }
 
-        // 5. Persistencia del cobro con estado Aprobado (1)
+        // 5. Persistencia del cobro con estado Aprobado (1) (solo FKs para evitar adjuntar entidades existentes/desacopladas)
         var fechaActual = DateTime.UtcNow;
         var pago = new Pago
         {
@@ -117,10 +117,7 @@ public class PagoService : IPagoService
             IdEstado = (byte)EstadoPagoEnum.Aprobado,
             MetodoPago = dto.MetodoPago?.Trim(),
             Observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim(),
-            FechaAlta = fechaActual,
-            Paciente = paciente,
-            Concepto = concepto,
-            Turno = turno
+            FechaAlta = fechaActual
         };
 
         var creado = await _pagoRepository.AgregarAsync(pago, cancellationToken);

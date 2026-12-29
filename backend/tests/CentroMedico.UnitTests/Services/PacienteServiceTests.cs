@@ -18,6 +18,7 @@ public class PacienteServiceTests
     {
         _fakePacienteRepo = new FakePacienteRepository();
         _fakeCatalogoRepo = new FakeCatalogoRepository();
+        _fakePacienteRepo.PaisesCatalogo = _fakeCatalogoRepo.Paises;
 
         _fakeCatalogoRepo.Paises.Add(new Pais
         {
@@ -280,6 +281,15 @@ public class PacienteServiceTests
 public class FakePacienteRepository : IPacienteRepository
 {
     public List<Paciente> Pacientes { get; } = new();
+    public List<Pais>? PaisesCatalogo { get; set; }
+
+    private void HidratarPais(Paciente paciente)
+    {
+        if (PaisesCatalogo == null) return;
+
+        paciente.Pais = PaisesCatalogo.FirstOrDefault(p => p.IdPais == paciente.IdPais)
+            ?? paciente.Pais;
+    }
 
     public Task<bool> ExisteDniAsync(string dni, int? ignorarIdPaciente = null, CancellationToken cancellationToken = default)
     {
@@ -291,12 +301,20 @@ public class FakePacienteRepository : IPacienteRepository
     public Task<Paciente?> ObtenerPorIdAsync(int idPaciente, CancellationToken cancellationToken = default)
     {
         var paciente = Pacientes.FirstOrDefault(p => p.IdPaciente == idPaciente);
+        if (paciente != null)
+        {
+            HidratarPais(paciente);
+        }
         return Task.FromResult(paciente);
     }
 
     public Task<Paciente?> ObtenerPorDniAsync(string dni, CancellationToken cancellationToken = default)
     {
         var paciente = Pacientes.FirstOrDefault(p => p.Dni.Trim() == dni.Trim());
+        if (paciente != null)
+        {
+            HidratarPais(paciente);
+        }
         return Task.FromResult(paciente);
     }
 
@@ -337,6 +355,11 @@ public class FakePacienteRepository : IPacienteRepository
             .Skip((pagina - 1) * registrosPorPagina)
             .Take(registrosPorPagina)
             .ToList();
+
+        foreach (var paciente in items)
+        {
+            HidratarPais(paciente);
+        }
 
         return Task.FromResult(((IReadOnlyList<Paciente>)items, total));
     }

@@ -95,7 +95,11 @@ public class MedicoRepository : IMedicoRepository
 
     public async Task ActualizarAsync(Medico medico, CancellationToken cancellationToken = default)
     {
-        _context.Medicos.Update(medico);
+        if (_context.Entry(medico).State == EntityState.Detached)
+        {
+            _context.Medicos.Update(medico);
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 
@@ -108,8 +112,40 @@ public class MedicoRepository : IMedicoRepository
             .Where(me => me.IdMedico == idMedico)
             .ToListAsync(cancellationToken);
 
-        _context.MedicosEspecialidades.RemoveRange(existentes);
-        await _context.MedicosEspecialidades.AddRangeAsync(nuevasEspecialidades, cancellationToken);
+        var nuevasPorId = nuevasEspecialidades
+            .DistinctBy(me => me.IdEspecialidad)
+            .ToDictionary(me => me.IdEspecialidad);
+
+        // 1. Remover solo las especialidades que ya no están en la lista nueva
+        var aEliminar = existentes
+            .Where(e => !nuevasPorId.ContainsKey(e.IdEspecialidad))
+            .ToList();
+
+        if (aEliminar.Count > 0)
+        {
+            _context.MedicosEspecialidades.RemoveRange(aEliminar);
+        }
+
+        // 2. Actualizar la descripción en las especialidades que permanecen (evita conflicto de clave compuesta en ChangeTracker)
+        var existentesPorId = existentes.ToDictionary(e => e.IdEspecialidad);
+        foreach (var (idEspecialidad, nueva) in nuevasPorId)
+        {
+            if (existentesPorId.TryGetValue(idEspecialidad, out var existente))
+            {
+                existente.Descripcion = nueva.Descripcion;
+            }
+            else
+            {
+                // 3. Insertar solo las especialidades realmente nuevas (sin adjuntar la entidad Especialidad)
+                await _context.MedicosEspecialidades.AddAsync(new MedicoEspecialidad
+                {
+                    IdMedico = idMedico,
+                    IdEspecialidad = idEspecialidad,
+                    Descripcion = nueva.Descripcion
+                }, cancellationToken);
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 

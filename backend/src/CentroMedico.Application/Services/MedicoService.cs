@@ -56,7 +56,6 @@ public class MedicoService : IMedicoService
 
         // 4. Regla de negocio: verificar existencia y estado activo de las especialidades a vincular
         var especialidadesUnicas = dto.Especialidades!.DistinctBy(e => e.IdEspecialidad).ToList();
-        var catalogoEspecialidades = new Dictionary<int, Especialidad>();
 
         foreach (var espDto in especialidadesUnicas)
         {
@@ -65,10 +64,9 @@ public class MedicoService : IMedicoService
             {
                 throw new BusinessRuleException($"La especialidad médica con ID {espDto.IdEspecialidad} no existe o no se encuentra activa");
             }
-            catalogoEspecialidades[espDto.IdEspecialidad] = esp;
         }
 
-        // 5. Creación de entidad y asignación de especialidades
+        // 5. Creación de entidad y asignación de especialidades (solo FK para evitar adjuntar entidades de catálogo desacopladas)
         var medico = new Medico
         {
             Matricula = dto.Matricula.Trim(),
@@ -86,8 +84,7 @@ public class MedicoService : IMedicoService
             medico.Especialidades.Add(new MedicoEspecialidad
             {
                 IdEspecialidad = esp.IdEspecialidad,
-                Descripcion = string.IsNullOrWhiteSpace(esp.Descripcion) ? null : esp.Descripcion.Trim(),
-                Especialidad = catalogoEspecialidades[esp.IdEspecialidad]
+                Descripcion = string.IsNullOrWhiteSpace(esp.Descripcion) ? null : esp.Descripcion.Trim()
             });
         }
 
@@ -187,7 +184,6 @@ public class MedicoService : IMedicoService
         }
 
         var especialidadesUnicas = especialidades.DistinctBy(e => e.IdEspecialidad).ToList();
-        var catalogoEspecialidades = new Dictionary<int, Especialidad>();
 
         foreach (var espDto in especialidadesUnicas)
         {
@@ -196,15 +192,13 @@ public class MedicoService : IMedicoService
             {
                 throw new BusinessRuleException($"La especialidad médica con ID {espDto.IdEspecialidad} no existe o no se encuentra activa");
             }
-            catalogoEspecialidades[espDto.IdEspecialidad] = esp;
         }
 
         var nuevas = especialidadesUnicas.Select(e => new MedicoEspecialidad
         {
             IdMedico = idMedico,
             IdEspecialidad = e.IdEspecialidad,
-            Descripcion = string.IsNullOrWhiteSpace(e.Descripcion) ? null : e.Descripcion.Trim(),
-            Especialidad = catalogoEspecialidades[e.IdEspecialidad]
+            Descripcion = string.IsNullOrWhiteSpace(e.Descripcion) ? null : e.Descripcion.Trim()
         });
 
         await _medicoRepository.ActualizarEspecialidadesAsync(idMedico, nuevas, cancellationToken);
@@ -247,8 +241,7 @@ public class MedicoService : IMedicoService
         {
             IdMedico = idMedico,
             IdEspecialidad = dto.IdEspecialidad,
-            Descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim(),
-            Especialidad = especialidad
+            Descripcion = string.IsNullOrWhiteSpace(dto.Descripcion) ? null : dto.Descripcion.Trim()
         };
 
         await _medicoRepository.AgregarEspecialidadAsync(nuevaRelacion, cancellationToken);

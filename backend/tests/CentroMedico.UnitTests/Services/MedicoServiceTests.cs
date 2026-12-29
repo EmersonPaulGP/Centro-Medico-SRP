@@ -19,6 +19,7 @@ public class MedicoServiceTests
     {
         _fakeMedicoRepo = new FakeMedicoRepository();
         _fakeCatalogoRepo = new FakeCatalogoRepository();
+        _fakeMedicoRepo.EspecialidadesCatalogo = _fakeCatalogoRepo.Especialidades;
 
         // Especialidad semilla
         _fakeCatalogoRepo.Especialidades.Add(new Especialidad
@@ -353,6 +354,18 @@ public class MedicoServiceTests
 public class FakeMedicoRepository : IMedicoRepository
 {
     public List<Medico> Medicos { get; } = new();
+    public List<Especialidad>? EspecialidadesCatalogo { get; set; }
+
+    private void HidratarEspecialidades(Medico medico)
+    {
+        if (EspecialidadesCatalogo == null) return;
+
+        foreach (var me in medico.Especialidades)
+        {
+            me.Especialidad = EspecialidadesCatalogo.FirstOrDefault(e => e.IdEspecialidad == me.IdEspecialidad)
+                ?? me.Especialidad;
+        }
+    }
 
     public Task<bool> ExisteMatriculaAsync(string matricula, int? ignorarIdMedico = null, CancellationToken cancellationToken = default)
     {
@@ -406,12 +419,21 @@ public class FakeMedicoRepository : IMedicoRepository
             .Take(registrosPorPagina)
             .ToList();
 
+        foreach (var medico in items)
+        {
+            HidratarEspecialidades(medico);
+        }
+
         return Task.FromResult(((IReadOnlyList<Medico>)items, total));
     }
 
     public Task<Medico?> ObtenerConEspecialidadesPorIdAsync(int idMedico, CancellationToken cancellationToken = default)
     {
         var medico = Medicos.FirstOrDefault(m => m.IdMedico == idMedico);
+        if (medico != null)
+        {
+            HidratarEspecialidades(medico);
+        }
         return Task.FromResult(medico);
     }
 
@@ -440,7 +462,31 @@ public class FakeMedicoRepository : IMedicoRepository
         var medico = Medicos.FirstOrDefault(m => m.IdMedico == idMedico);
         if (medico != null)
         {
-            medico.Especialidades = nuevasEspecialidades.ToList();
+            var nuevasPorId = nuevasEspecialidades
+                .DistinctBy(me => me.IdEspecialidad)
+                .ToDictionary(me => me.IdEspecialidad);
+
+            medico.Especialidades = medico.Especialidades
+                .Where(e => nuevasPorId.ContainsKey(e.IdEspecialidad))
+                .ToList();
+
+            var existentesPorId = medico.Especialidades.ToDictionary(e => e.IdEspecialidad);
+            foreach (var (idEspecialidad, nueva) in nuevasPorId)
+            {
+                if (existentesPorId.TryGetValue(idEspecialidad, out var existente))
+                {
+                    existente.Descripcion = nueva.Descripcion;
+                }
+                else
+                {
+                    medico.Especialidades.Add(new MedicoEspecialidad
+                    {
+                        IdMedico = idMedico,
+                        IdEspecialidad = idEspecialidad,
+                        Descripcion = nueva.Descripcion
+                    });
+                }
+            }
         }
         return Task.CompletedTask;
     }

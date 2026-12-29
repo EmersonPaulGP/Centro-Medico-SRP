@@ -80,7 +80,7 @@ public class TurnoService : ITurnoService
             throw new BusinessRuleException("El médico ya cuenta con una cita activa en ese horario");
         }
 
-        // 5. RF-01: Registro con estado Pendiente (0)
+        // 5. RF-01: Registro con estado Pendiente (0) (solo FKs para evitar acoplamiento con estado de tracking)
         var turno = new Turno
         {
             IdPaciente = dto.IdPaciente,
@@ -88,9 +88,7 @@ public class TurnoService : ITurnoService
             FechaTurno = dto.FechaTurno,
             IdEstado = (short)EstadoTurnoEnum.Pendiente,
             Observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim(),
-            FechaAlta = DateTime.UtcNow,
-            Paciente = paciente,
-            Medico = medico
+            FechaAlta = DateTime.UtcNow
         };
 
         var creado = await _turnoRepository.AgregarAsync(turno, cancellationToken);

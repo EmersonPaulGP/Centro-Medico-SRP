@@ -111,7 +111,11 @@ public class TurnoRepository : ITurnoRepository
 
     public async Task ActualizarAsync(Turno turno, CancellationToken cancellationToken = default)
     {
-        _context.Turnos.Update(turno);
+        if (_context.Entry(turno).State == EntityState.Detached)
+        {
+            _context.Turnos.Update(turno);
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 }

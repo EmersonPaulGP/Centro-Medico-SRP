@@ -53,7 +53,7 @@ public class PacienteService : IPacienteService
             throw new BusinessRuleException($"El país con código '{dto.IdPais}' no existe en el catálogo");
         }
 
-        // 4. Mapeo y persistencia
+        // 4. Mapeo y persistencia (solo FK para evitar adjuntar entidades de catálogo desacopladas)
         var paciente = new Paciente
         {
             Dni = dto.Dni.Trim(),
@@ -66,8 +66,7 @@ public class PacienteService : IPacienteService
             Email = dto.Email.Trim().ToLower(),
             Observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim(),
             Activo = true,
-            FechaAlta = DateTime.UtcNow,
-            Pais = pais
+            FechaAlta = DateTime.UtcNow
         };
 
         var creado = await _pacienteRepository.AgregarAsync(paciente, cancellationToken);
@@ -99,7 +98,7 @@ public class PacienteService : IPacienteService
             throw new BusinessRuleException($"El país con código '{dto.IdPais}' no existe en el catálogo");
         }
 
-        // 4. Actualización de datos permitidos
+        // 4. Actualización de datos permitidos (solo FK para evitar conflictos de tracking con el catálogo Pais)
         paciente.Nombre = dto.Nombre.Trim();
         paciente.Apellido = dto.Apellido.Trim();
         paciente.FNacimiento = dto.FNacimiento;
@@ -109,11 +108,10 @@ public class PacienteService : IPacienteService
         paciente.Email = dto.Email.Trim().ToLower();
         paciente.Observacion = string.IsNullOrWhiteSpace(dto.Observacion) ? null : dto.Observacion.Trim();
         paciente.FechaModificacion = DateTime.UtcNow;
-        paciente.Pais = pais;
 
         await _pacienteRepository.ActualizarAsync(paciente, cancellationToken);
 
-        return MapearAPacienteDto(paciente);
+        return MapearAPacienteDto(paciente, pais.Nombre);
     }
 
     public async Task<PacienteDto> ObtenerPorIdAsync(int idPaciente, CancellationToken cancellationToken = default)
@@ -150,7 +148,7 @@ public class PacienteService : IPacienteService
             registrosPorPagina,
             cancellationToken);
 
-        var dtos = items.Select(MapearAPacienteDto).ToList();
+        var dtos = items.Select(p => MapearAPacienteDto(p)).ToList();
 
         return new PagedResult<PacienteDto>(dtos, total, pagina, registrosPorPagina);
     }
@@ -171,7 +169,7 @@ public class PacienteService : IPacienteService
         await _pacienteRepository.ActualizarAsync(paciente, cancellationToken);
     }
 
-    private static PacienteDto MapearAPacienteDto(Paciente paciente)
+    private static PacienteDto MapearAPacienteDto(Paciente paciente, string? paisNombreOverride = null)
     {
         return new PacienteDto(
             paciente.IdPaciente,
@@ -182,7 +180,7 @@ public class PacienteService : IPacienteService
             paciente.Edad,
             paciente.Domicilio,
             paciente.IdPais,
-            paciente.Pais?.Nombre ?? string.Empty,
+            paisNombreOverride ?? paciente.Pais?.Nombre ?? string.Empty,
             paciente.Telefono,
             paciente.Email,
             paciente.Observacion,

@@ -23,6 +23,10 @@ public class PagoServiceTests
         _fakePacienteRepo = new FakePacienteRepository();
         _fakeCatalogoRepo = new FakeCatalogoRepository();
         _fakeTurnoRepo = new FakeTurnoRepository();
+        _fakePagoRepo.PacientesCatalogo = _fakePacienteRepo.Pacientes;
+        _fakePagoRepo.ConceptosCatalogo = _fakeCatalogoRepo.Conceptos;
+        _fakePagoRepo.EstadosPagoCatalogo = _fakeCatalogoRepo.PagosEstados;
+        _fakePagoRepo.TurnosCatalogo = _fakeTurnoRepo.Turnos;
         var validator = new RegistrarPagoValidator();
 
         _service = new PagoService(
@@ -362,6 +366,34 @@ public class PagoServiceTests
 public class FakePagoRepository : IPagoRepository
 {
     public List<Pago> Pagos { get; } = new();
+    public List<Paciente>? PacientesCatalogo { get; set; }
+    public List<Concepto>? ConceptosCatalogo { get; set; }
+    public List<PagoEstado>? EstadosPagoCatalogo { get; set; }
+    public List<Turno>? TurnosCatalogo { get; set; }
+
+    private void HidratarDetalles(Pago pago)
+    {
+        if (PacientesCatalogo != null)
+        {
+            pago.Paciente = PacientesCatalogo.FirstOrDefault(p => p.IdPaciente == pago.IdPaciente)
+                ?? pago.Paciente;
+        }
+        if (ConceptosCatalogo != null)
+        {
+            pago.Concepto = ConceptosCatalogo.FirstOrDefault(c => c.IdConcepto == pago.IdConcepto)
+                ?? pago.Concepto;
+        }
+        if (EstadosPagoCatalogo != null)
+        {
+            pago.PagoEstado = EstadosPagoCatalogo.FirstOrDefault(e => e.IdEstado == pago.IdEstado)
+                ?? pago.PagoEstado;
+        }
+        if (TurnosCatalogo != null && pago.IdTurno.HasValue)
+        {
+            pago.Turno = TurnosCatalogo.FirstOrDefault(t => t.IdTurno == pago.IdTurno.Value)
+                ?? pago.Turno;
+        }
+    }
 
     public Task<Pago?> ObtenerPorIdAsync(int idPago, CancellationToken cancellationToken = default)
     {
@@ -372,6 +404,10 @@ public class FakePagoRepository : IPagoRepository
     public Task<Pago?> ObtenerPorIdConDetalleAsync(int idPago, CancellationToken cancellationToken = default)
     {
         var pago = Pagos.FirstOrDefault(p => p.IdPago == idPago);
+        if (pago != null)
+        {
+            HidratarDetalles(pago);
+        }
         return Task.FromResult(pago);
     }
 
@@ -418,6 +454,11 @@ public class FakePagoRepository : IPagoRepository
             .Skip((pagina - 1) * registrosPorPagina)
             .Take(registrosPorPagina)
             .ToList();
+
+        foreach (var pago in items)
+        {
+            HidratarDetalles(pago);
+        }
 
         return Task.FromResult(((IReadOnlyList<Pago>)items, total));
     }

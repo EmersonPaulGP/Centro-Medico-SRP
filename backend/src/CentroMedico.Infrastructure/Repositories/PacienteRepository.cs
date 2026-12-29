@@ -93,7 +93,11 @@ public class PacienteRepository : IPacienteRepository
 
     public async Task ActualizarAsync(Paciente paciente, CancellationToken cancellationToken = default)
     {
-        _context.Pacientes.Update(paciente);
+        if (_context.Entry(paciente).State == EntityState.Detached)
+        {
+            _context.Pacientes.Update(paciente);
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 }

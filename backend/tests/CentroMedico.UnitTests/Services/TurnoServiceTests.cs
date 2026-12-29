@@ -21,6 +21,8 @@ public class TurnoServiceTests
         _fakeTurnoRepo = new FakeTurnoRepository();
         _fakePacienteRepo = new FakePacienteRepository();
         _fakeMedicoRepo = new FakeMedicoRepository();
+        _fakeTurnoRepo.PacientesCatalogo = _fakePacienteRepo.Pacientes;
+        _fakeTurnoRepo.MedicosCatalogo = _fakeMedicoRepo.Medicos;
 
         // Paciente 5 activo
         _fakePacienteRepo.Pacientes.Add(new Paciente
@@ -309,6 +311,22 @@ public class TurnoServiceTests
 public class FakeTurnoRepository : ITurnoRepository
 {
     public List<Turno> Turnos { get; } = new();
+    public List<Paciente>? PacientesCatalogo { get; set; }
+    public List<Medico>? MedicosCatalogo { get; set; }
+
+    private void HidratarDetalles(Turno turno)
+    {
+        if (PacientesCatalogo != null)
+        {
+            turno.Paciente = PacientesCatalogo.FirstOrDefault(p => p.IdPaciente == turno.IdPaciente)
+                ?? turno.Paciente;
+        }
+        if (MedicosCatalogo != null)
+        {
+            turno.Medico = MedicosCatalogo.FirstOrDefault(m => m.IdMedico == turno.IdMedico)
+                ?? turno.Medico;
+        }
+    }
 
     public Task<bool> ExisteConflictoHorarioAsync(int idMedico, DateTime fechaTurno, int? ignorarIdTurno = null, CancellationToken cancellationToken = default)
     {
@@ -332,6 +350,10 @@ public class FakeTurnoRepository : ITurnoRepository
     public Task<Turno?> ObtenerPorIdConDetallesAsync(int idTurno, CancellationToken cancellationToken = default)
     {
         var turno = Turnos.FirstOrDefault(t => t.IdTurno == idTurno);
+        if (turno != null)
+        {
+            HidratarDetalles(turno);
+        }
         return Task.FromResult(turno);
     }
 
@@ -374,6 +396,11 @@ public class FakeTurnoRepository : ITurnoRepository
             .Skip((pagina - 1) * registrosPorPagina)
             .Take(registrosPorPagina)
             .ToList();
+
+        foreach (var turno in items)
+        {
+            HidratarDetalles(turno);
+        }
 
         return Task.FromResult(((IReadOnlyList<Turno>)items, total));
     }

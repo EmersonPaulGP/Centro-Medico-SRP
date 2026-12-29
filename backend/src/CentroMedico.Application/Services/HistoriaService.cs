@@ -101,7 +101,7 @@ public class HistoriaService : IHistoriaService
             await _turnoRepository.ActualizarAsync(turno, cancellationToken);
         }
 
-        // 5. RF-01 & RF-06: Persistencia inmutable de la evolución clínica
+        // 5. RF-01 & RF-06: Persistencia inmutable de la evolución clínica (solo FKs para evitar acoplamiento con estado de tracking)
         var fechaActual = DateTime.UtcNow;
         var historia = new Historia
         {
@@ -111,10 +111,7 @@ public class HistoriaService : IHistoriaService
             FechaHistoria = fechaActual,
             Diagnostico = string.IsNullOrWhiteSpace(dto.Diagnostico) ? null : dto.Diagnostico.Trim(),
             Observacion = dto.Observacion.Trim(),
-            FechaAlta = fechaActual,
-            Paciente = paciente,
-            Medico = medico,
-            Turno = turno
+            FechaAlta = fechaActual
         };
 
         var creada = await _historiaRepository.AgregarAsync(historia, cancellationToken);

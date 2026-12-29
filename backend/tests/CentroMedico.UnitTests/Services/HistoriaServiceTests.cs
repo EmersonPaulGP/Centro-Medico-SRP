@@ -23,6 +23,9 @@ public class HistoriaServiceTests
         _fakePacienteRepo = new FakePacienteRepository();
         _fakeMedicoRepo = new FakeMedicoRepository();
         _fakeTurnoRepo = new FakeTurnoRepository();
+        _fakeHistoriaRepo.PacientesCatalogo = _fakePacienteRepo.Pacientes;
+        _fakeHistoriaRepo.MedicosCatalogo = _fakeMedicoRepo.Medicos;
+        _fakeHistoriaRepo.TurnosCatalogo = _fakeTurnoRepo.Turnos;
 
         // Paciente 5 activo
         _fakePacienteRepo.Pacientes.Add(new Paciente
@@ -315,10 +318,36 @@ public class HistoriaServiceTests
 public class FakeHistoriaRepository : IHistoriaRepository
 {
     public List<Historia> Historias { get; } = new();
+    public List<Paciente>? PacientesCatalogo { get; set; }
+    public List<Medico>? MedicosCatalogo { get; set; }
+    public List<Turno>? TurnosCatalogo { get; set; }
+
+    private void HidratarDetalles(Historia historia)
+    {
+        if (PacientesCatalogo != null)
+        {
+            historia.Paciente = PacientesCatalogo.FirstOrDefault(p => p.IdPaciente == historia.IdPaciente)
+                ?? historia.Paciente;
+        }
+        if (MedicosCatalogo != null)
+        {
+            historia.Medico = MedicosCatalogo.FirstOrDefault(m => m.IdMedico == historia.IdMedico)
+                ?? historia.Medico;
+        }
+        if (TurnosCatalogo != null && historia.IdTurno.HasValue)
+        {
+            historia.Turno = TurnosCatalogo.FirstOrDefault(t => t.IdTurno == historia.IdTurno.Value)
+                ?? historia.Turno;
+        }
+    }
 
     public Task<Historia?> ObtenerPorIdConDetalleAsync(int idHistoria, CancellationToken cancellationToken = default)
     {
         var historia = Historias.FirstOrDefault(h => h.IdHistoria == idHistoria);
+        if (historia != null)
+        {
+            HidratarDetalles(historia);
+        }
         return Task.FromResult(historia);
     }
 
@@ -363,6 +392,11 @@ public class FakeHistoriaRepository : IHistoriaRepository
             .Skip((pagina - 1) * registrosPorPagina)
             .Take(registrosPorPagina)
             .ToList();
+
+        foreach (var historia in items)
+        {
+            HidratarDetalles(historia);
+        }
 
         return Task.FromResult(((IReadOnlyList<Historia>)items, total));
     }
