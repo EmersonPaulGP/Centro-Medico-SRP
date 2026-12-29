@@ -1,5 +1,7 @@
+import { Suspense, lazy } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout';
+import { DashboardRouteFallback } from '@/features/dashboard/components/DashboardRouteFallback';
 import {
   ForbiddenPage,
   LoginPage,
@@ -16,6 +18,12 @@ import { TurnosPage } from '@/features/turnos';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
+
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard/pages/DashboardPage').then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
 
 export const router = createBrowserRouter([
   {
@@ -43,11 +51,9 @@ export const router = createBrowserRouter([
                 path: '/dashboard',
                 handle: { breadcrumb: 'Dashboard' },
                 element: (
-                  <ModulePlaceholderPage
-                    title="Dashboard Ejecutivo"
-                    description="Indicadores diarios, demanda por especialidad, recaudación mensual y próximos turnos."
-                    featureRef="Feature 010 · Dashboard"
-                  />
+                  <Suspense fallback={<DashboardRouteFallback />}>
+                    <DashboardPage />
+                  </Suspense>
                 ),
               },
               {
