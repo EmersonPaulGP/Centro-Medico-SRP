@@ -8,6 +8,7 @@ import {
   RoleHomeRedirect,
 } from '@/features/auth';
 import { EspecialidadesPage } from '@/features/catalogos';
+import { HistoriasPage } from '@/features/historias';
 import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
 import { PacienteDetailPage, PacientesListPage } from '@/features/pacientes';
 import { TurnosPage } from '@/features/turnos';
@@ -112,13 +113,7 @@ export const router = createBrowserRouter([
               {
                 path: '/historias',
                 handle: { breadcrumb: 'Historia Clínica' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Historia Clínica"
-                    description="Registro y consulta cronológica inmutable de evoluciones médicas."
-                    featureRef="Feature 008 · Historia Clínica"
-                  />
-                ),
+                element: <HistoriasPage />,
               },
             ],
           },

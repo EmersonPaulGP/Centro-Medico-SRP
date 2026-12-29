@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   CalendarClock,
   CreditCard,
@@ -22,7 +23,8 @@ import {
 } from '@/components/ui/sheet';
 import { TurnoEstadoBadge } from '@/components/shared';
 import { RoleGate } from '@/features/auth';
-import { ROLES } from '@/lib/constants';
+import { RegistrarEvolucionDialog } from '@/features/historias';
+import { ESTADO_TURNO, ROLES } from '@/lib/constants';
 import { formatDateTime } from '@/lib/date';
 import { useTurnoDetailQuery } from '@/features/turnos/hooks/use-turnos';
 import {
@@ -48,6 +50,7 @@ export function TurnoDetailDrawer({
   onCambiarEstado,
   onCancelarTurno,
 }: TurnoDetailDrawerProps) {
+  const [evolucionOpen, setEvolucionOpen] = useState(false);
   const turnoId = turno?.idTurno ?? 0;
   const { data: freshTurno } = useTurnoDetailQuery(turnoId, {
     enabled: open && turnoId > 0,
@@ -60,11 +63,15 @@ export function TurnoDetailDrawer({
 
   const editableEstado = canEditEstadoTurno(current.idEstado);
   const cancelable = canCancelTurno(current.idEstado);
+  const canRegisterEvolucion =
+    current.idEstado !== ESTADO_TURNO.CANCELADO &&
+    current.idEstado !== ESTADO_TURNO.ANULADO;
   const disabledEstadoReason = getDisabledEstadoReason(current.idEstado);
   const disabledCancelarReason = getDisabledCancelarReason(current.idEstado);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <>
+      <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side="right"
         className="flex w-full flex-col gap-5 overflow-y-auto sm:max-w-lg"
@@ -183,15 +190,24 @@ export function TurnoDetailDrawer({
             </p>
             <div className="flex flex-wrap gap-2">
               <RoleGate allow={[ROLES.ADMINISTRADOR, ROLES.MEDICO]}>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    to={`/historias?idPaciente=${current.idPaciente}&idMedico=${current.idMedico}&idTurno=${current.idTurno}`}
-                    onClick={() => onOpenChange(false)}
+                <span
+                  title={
+                    !canRegisterEvolucion
+                      ? 'No es posible asociar una evolución clínica a un turno cancelado o anulado.'
+                      : undefined
+                  }
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!canRegisterEvolucion}
+                    onClick={() => setEvolucionOpen(true)}
                   >
                     <FilePlus2 className="h-4 w-4" aria-hidden="true" />
                     Registrar evolución clínica
-                  </Link>
-                </Button>
+                  </Button>
+                </span>
               </RoleGate>
 
               <RoleGate allow={[ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA]}>
@@ -239,5 +255,16 @@ export function TurnoDetailDrawer({
         </SheetFooter>
       </SheetContent>
     </Sheet>
+
+    <RegistrarEvolucionDialog
+      open={evolucionOpen}
+      onOpenChange={setEvolucionOpen}
+      defaultPacienteId={current.idPaciente}
+      lockPaciente
+      defaultMedicoId={current.idMedico}
+      defaultTurnoId={current.idTurno}
+      lockTurno
+    />
+  </>
   );
 }

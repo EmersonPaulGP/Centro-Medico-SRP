@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import {
   CalendarClock,
   CreditCard,
-  FileText,
   Globe,
   IdCard,
   Mail,
@@ -32,6 +31,7 @@ import {
   PageHeader,
 } from '@/components/shared';
 import { RoleGate, useAuth } from '@/features/auth';
+import { PacienteHistoriaTab } from '@/features/historias';
 import { PacienteTurnosTab } from '@/features/turnos';
 import { ApiNormalizedError } from '@/lib/api-error';
 import { ROLES } from '@/lib/constants';
@@ -390,10 +390,9 @@ export function PacienteDetailPage() {
 
         <RoleGate allow={[ROLES.ADMINISTRADOR, ROLES.MEDICO]}>
           <TabsContent value="historia">
-            <EmptyState
-              icon={FileText}
-              title="Historia clínica"
-              description="La línea de tiempo y registro de evoluciones médicas se integrará en la Feature 008."
+            <PacienteHistoriaTab
+              idPaciente={paciente.idPaciente}
+              pacienteActivo={paciente.activo}
             />
           </TabsContent>
         </RoleGate>
