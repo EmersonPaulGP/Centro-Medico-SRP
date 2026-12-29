@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   CalendarClock,
-  CreditCard,
   Globe,
   IdCard,
   Mail,
@@ -26,12 +25,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   ActiveBadge,
   ConfirmDialog,
-  EmptyState,
   ErrorState,
   PageHeader,
 } from '@/components/shared';
 import { RoleGate, useAuth } from '@/features/auth';
 import { PacienteHistoriaTab } from '@/features/historias';
+import { PacientePagosTab } from '@/features/pagos';
 import { PacienteTurnosTab } from '@/features/turnos';
 import { ApiNormalizedError } from '@/lib/api-error';
 import { ROLES } from '@/lib/constants';
@@ -399,10 +398,9 @@ export function PacienteDetailPage() {
 
         <RoleGate allow={[ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA]}>
           <TabsContent value="pagos">
-            <EmptyState
-              icon={CreditCard}
-              title="Pagos del paciente"
-              description="El listado de cobros y comprobantes asociados se integrará en la Feature 009."
+            <PacientePagosTab
+              idPaciente={paciente.idPaciente}
+              pacienteActivo={paciente.activo}
             />
           </TabsContent>
         </RoleGate>

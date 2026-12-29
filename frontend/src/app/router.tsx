@@ -11,6 +11,7 @@ import { EspecialidadesPage } from '@/features/catalogos';
 import { HistoriasPage } from '@/features/historias';
 import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
 import { PacienteDetailPage, PacientesListPage } from '@/features/pacientes';
+import { ComprobantePagoPage, PagosListPage } from '@/features/pagos';
 import { TurnosPage } from '@/features/turnos';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
@@ -127,13 +128,12 @@ export const router = createBrowserRouter([
               {
                 path: '/pagos',
                 handle: { breadcrumb: 'Pagos y Caja' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Pagos y Caja"
-                    description="Registro de cobros, arqueo diario y emisión de comprobantes imprimibles."
-                    featureRef="Feature 009 · Pagos"
-                  />
-                ),
+                element: <PagosListPage />,
+              },
+              {
+                path: '/pagos/:id/comprobante',
+                handle: { breadcrumb: 'Comprobante' },
+                element: <ComprobantePagoPage />,
               },
             ],
           },

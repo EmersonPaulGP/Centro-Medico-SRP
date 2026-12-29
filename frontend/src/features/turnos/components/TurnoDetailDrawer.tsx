@@ -24,6 +24,7 @@ import {
 import { TurnoEstadoBadge } from '@/components/shared';
 import { RoleGate } from '@/features/auth';
 import { RegistrarEvolucionDialog } from '@/features/historias';
+import { RegistrarPagoDialog } from '@/features/pagos';
 import { ESTADO_TURNO, ROLES } from '@/lib/constants';
 import { formatDateTime } from '@/lib/date';
 import { useTurnoDetailQuery } from '@/features/turnos/hooks/use-turnos';
@@ -51,6 +52,7 @@ export function TurnoDetailDrawer({
   onCancelarTurno,
 }: TurnoDetailDrawerProps) {
   const [evolucionOpen, setEvolucionOpen] = useState(false);
+  const [pagoOpen, setPagoOpen] = useState(false);
   const turnoId = turno?.idTurno ?? 0;
   const { data: freshTurno } = useTurnoDetailQuery(turnoId, {
     enabled: open && turnoId > 0,
@@ -66,6 +68,7 @@ export function TurnoDetailDrawer({
   const canRegisterEvolucion =
     current.idEstado !== ESTADO_TURNO.CANCELADO &&
     current.idEstado !== ESTADO_TURNO.ANULADO;
+  const canRegisterPago = canRegisterEvolucion;
   const disabledEstadoReason = getDisabledEstadoReason(current.idEstado);
   const disabledCancelarReason = getDisabledCancelarReason(current.idEstado);
 
@@ -211,15 +214,24 @@ export function TurnoDetailDrawer({
               </RoleGate>
 
               <RoleGate allow={[ROLES.ADMINISTRADOR, ROLES.RECEPCIONISTA]}>
-                <Button asChild variant="outline" size="sm">
-                  <Link
-                    to={`/pagos?idPaciente=${current.idPaciente}&idTurno=${current.idTurno}`}
-                    onClick={() => onOpenChange(false)}
+                <span
+                  title={
+                    !canRegisterPago
+                      ? 'No es posible asociar un cobro a un turno cancelado o anulado.'
+                      : undefined
+                  }
+                >
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={!canRegisterPago}
+                    onClick={() => setPagoOpen(true)}
                   >
                     <CreditCard className="h-4 w-4" aria-hidden="true" />
                     Registrar cobro
-                  </Link>
-                </Button>
+                  </Button>
+                </span>
               </RoleGate>
             </div>
           </section>
@@ -262,6 +274,15 @@ export function TurnoDetailDrawer({
       defaultPacienteId={current.idPaciente}
       lockPaciente
       defaultMedicoId={current.idMedico}
+      defaultTurnoId={current.idTurno}
+      lockTurno
+    />
+
+    <RegistrarPagoDialog
+      open={pagoOpen}
+      onOpenChange={setPagoOpen}
+      defaultPacienteId={current.idPaciente}
+      lockPaciente
       defaultTurnoId={current.idTurno}
       lockTurno
     />
