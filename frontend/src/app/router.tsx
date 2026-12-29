@@ -8,6 +8,7 @@ import {
   RoleHomeRedirect,
 } from '@/features/auth';
 import { EspecialidadesPage } from '@/features/catalogos';
+import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
@@ -99,13 +100,12 @@ export const router = createBrowserRouter([
               {
                 path: '/medicos',
                 handle: { breadcrumb: 'Médicos' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Médicos"
-                    description="Plantel médico y asignación de especialidades. Solo lectura para Recepcionista y Médico."
-                    featureRef="Feature 005 · Médicos"
-                  />
-                ),
+                element: <MedicosListPage />,
+              },
+              {
+                path: '/medicos/:id',
+                handle: { breadcrumb: 'Detalle del médico' },
+                element: <MedicoDetailPage />,
               },
             ],
           },
