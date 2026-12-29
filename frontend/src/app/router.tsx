@@ -10,6 +10,7 @@ import {
 import { EspecialidadesPage } from '@/features/catalogos';
 import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
 import { PacienteDetailPage, PacientesListPage } from '@/features/pacientes';
+import { TurnosPage } from '@/features/turnos';
 import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
@@ -79,13 +80,7 @@ export const router = createBrowserRouter([
               {
                 path: '/turnos',
                 handle: { breadcrumb: 'Turnos y Agenda' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Turnos y Agenda"
-                    description="Programación de turnos médicos, estados y cancelaciones sin conflictos horarios."
-                    featureRef="Feature 007 · Turnos"
-                  />
-                ),
+                element: <TurnosPage />,
               },
               {
                 path: '/pacientes',

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   CalendarClock,
-  CalendarDays,
   CreditCard,
   FileText,
   Globe,
@@ -33,6 +32,7 @@ import {
   PageHeader,
 } from '@/components/shared';
 import { RoleGate, useAuth } from '@/features/auth';
+import { PacienteTurnosTab } from '@/features/turnos';
 import { ApiNormalizedError } from '@/lib/api-error';
 import { ROLES } from '@/lib/constants';
 import { formatDateOnly, formatDateTime } from '@/lib/date';
@@ -382,10 +382,9 @@ export function PacienteDetailPage() {
         </TabsContent>
 
         <TabsContent value="turnos">
-          <EmptyState
-            icon={CalendarDays}
-            title="Turnos del paciente"
-            description="El historial y agendamiento de turnos desde la ficha se integrará en la Feature 007."
+          <PacienteTurnosTab
+            idPaciente={paciente.idPaciente}
+            pacienteActivo={paciente.activo}
           />
         </TabsContent>
 
