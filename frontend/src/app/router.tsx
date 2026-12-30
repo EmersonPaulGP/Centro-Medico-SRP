@@ -15,7 +15,7 @@ import { MedicoDetailPage, MedicosListPage } from '@/features/medicos';
 import { PacienteDetailPage, PacientesListPage } from '@/features/pacientes';
 import { ComprobantePagoPage, PagosListPage } from '@/features/pagos';
 import { TurnosPage } from '@/features/turnos';
-import { ModulePlaceholderPage } from '@/app/ModulePlaceholderPage';
+import { UsuariosAdminPage } from '@/features/usuarios';
 import { NotFoundPage } from '@/app/NotFoundPage';
 import { ROLES } from '@/lib/constants';
 
@@ -64,13 +64,7 @@ export const router = createBrowserRouter([
               {
                 path: '/usuarios',
                 handle: { breadcrumb: 'Usuarios' },
-                element: (
-                  <ModulePlaceholderPage
-                    title="Gestión de Usuarios"
-                    description="Alta de cuentas internas con asignación de rol RBAC."
-                    featureRef="Feature 011 · Usuarios"
-                  />
-                ),
+                element: <UsuariosAdminPage />,
               },
             ],
           },
